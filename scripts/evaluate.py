@@ -18,7 +18,7 @@ Usage:
 from ultralytics import YOLO
 
 # ── Path to the best model weights saved by training ─────────────────────────
-WEIGHTS_PATH = "runs/detect/person_detector/weights/best.pt"
+WEIGHTS_PATH = "runs/person_detect/weights/best.pt"
 
 
 def main():

@@ -26,10 +26,7 @@ from ultralytics import YOLO
 
 
 def main():
-    # ── Load the pretrained YOLOv8 Nano checkpoint ───────────────────────────
-    # yolov8n.pt is the smallest YOLOv8 model — good choice for a small dataset
-    # because it has fewer parameters and is less likely to overfit.
-    # Ultralytics downloads it automatically if not present locally.
+
     model = YOLO("yolov8n.pt")
 
     # ── Train the model ───────────────────────────────────────────────────────
@@ -43,53 +40,43 @@ def main():
         patience= 15,                   # early stopping: stop if mAP doesn't improve
                                         # for 15 consecutive epochs
 
-        # ── Augmentation params (slightly above YOLO defaults) ────────────────
+        # ── Augmentation params (conservative tuning for ~77 training images) ──
         # These transformations are applied ON-THE-FLY to each batch during
         # training. They do NOT modify your original files in mock_data/ or
         # person_dataset/ — every epoch sees freshly randomized transforms.
+        #
+        # LESSON LEARNED: With only 77 training images, stacking too many
+        # aggressive augmentations (shear + perspective + copy_paste together)
+        # makes images too distorted for the model to learn from. The model
+        # started from strong COCO pretrained weights (already knows "person")
+        # and heavy augmentation confused it rather than helping it.
+        # We now keep augmentations mild and focused on the most impactful ones.
 
-        # Mosaic: combines 4 training images into one grid.
-        # Forces the model to detect persons at unusual scales/positions.
-        # Default=1.0, we keep it maxed — most impactful aug for small datasets.
+        # Mosaic: combines 4 images into one — biggest win for small datasets.
+        # Forces detection at unusual scales/positions. Keep maxed.
         mosaic       = 1.0,
 
-        # Horizontal flip probability — a person facing left = same as facing right
-        # Default=0.5, keeping at 0.5 (already good)
+        # Horizontal flip — person facing left = same as facing right.
+        # Default=0.5, keeping at 0.5 (already a great augmentation).
         fliplr       = 0.5,
 
-        # HSV Hue shift — slightly randomizes the color hue of the image.
-        # Helps generalize across different lighting tones.
-        # Default=0.015, slightly raised to 0.02
-        hsv_h        = 0.02,
+        # HSV colour jitter — simulates different lighting and camera settings.
+        # Slightly above default to help generalize across our varied lighting.
+        hsv_h        = 0.02,   # hue shift      (default: 0.015)
+        hsv_s        = 0.75,   # saturation     (default: 0.70)
+        hsv_v        = 0.45,   # brightness     (default: 0.40)
 
-        # HSV Saturation shift — randomizes color intensity.
-        # Default=0.7, slightly raised to 0.75
-        hsv_s        = 0.75,
+        # Scale — randomly zooms in/out. Helps detect persons at any distance.
+        scale        = 0.5,    # default: 0.5, keeping as-is
 
-        # HSV Value (brightness) shift — simulates different lighting conditions.
-        # Especially useful since our images were captured in varied lighting.
-        # Default=0.4, slightly raised to 0.5
-        hsv_v        = 0.5,
+        # Translate — shifts the subject within the frame.
+        translate    = 0.1,    # default: 0.1, keeping conservative
 
-        # Degree of random image rotation (+/- degrees).
-        # Default=0.0, raised to 5.0 — slight rotation simulates tilted cameras.
-        degrees      = 5.0,
-
-        # Image scale — randomly zooms in or out.
-        # Default=0.5, keeping at 0.5 (already varied)
-        scale        = 0.5,
-
-        # Shear transformation — slants the image slightly.
-        # Default=0.0, raised to 2.0 for mild perspective-like distortion.
-        shear        = 2.0,
-
-        # Perspective distortion — simulates different camera angles.
-        # Default=0.0, raised to 0.0005 (very subtle — too much breaks labels).
-        perspective  = 0.0005
+        # Rotation — very mild tilt to simulate slightly angled cameras.
+        degrees      = 3.0     # default: 0.0, keeping small
     )
 
-    print("\n[DONE] Training complete.")
-    print("  Best weights saved to: runs/detect/person_detector/weights/best.pt")
+    print("\nTraining complete.\n")
 
 
 if __name__ == "__main__":
