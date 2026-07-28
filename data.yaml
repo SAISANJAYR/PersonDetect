@@ -1,0 +1,17 @@
+# YOLOv8 Dataset Configuration
+# Used by scripts/train.py and scripts/evaluate.py
+
+# Root directory of the dataset (relative to the project root)
+path: person_dataset
+
+# Sub-paths for each split (relative to 'path' above)
+train: images/train
+val:   images/val
+test:  images/test
+
+# Number of classes
+nc: 1
+
+# Class names — must match the order of class IDs in your .txt label files
+# Class 0 = person
+names: ['person']
